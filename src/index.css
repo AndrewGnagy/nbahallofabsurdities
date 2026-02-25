@@ -1,0 +1,485 @@
+:root {
+  --color-bg: #0d0d0f;
+  --color-surface: #1a1a1e;
+  --color-text: #e8e6e3;
+  --color-text-muted: #9a9692;
+  --color-accent: #e63946;
+  --color-accent-hover: #ff5564;
+  --font-display: "Bebas Neue", "Impact", sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --max-content: 720px;
+  /** Scroll distance per entry before next sticky takes over (1.8 = stickier) */
+  --section-height: 180vh;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* App layout */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.app__main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--dotted-nav-width, 56px);
+}
+
+/* Scroll progress: how much more until current entry unsticks */
+.scroll-progress {
+  position: fixed;
+  left: var(--dotted-nav-width, 56px);
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  width: calc(var(--scroll-progress, 0) * 100%);
+  max-width: 100%;
+  background: var(--color-accent);
+  opacity: 0.6;
+  z-index: 5;
+  transition: width 0.12s ease-out;
+}
+
+/* Dotted timeline nav */
+.dotted-nav {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--dotted-nav-width, 56px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 10;
+  padding: 24px 0;
+}
+
+.dotted-nav__line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-text-muted);
+  opacity: 0.4;
+  transform: translateX(-50%);
+  border-radius: 1px;
+}
+
+.dotted-nav__list {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1;
+  justify-content: center;
+  max-height: 100%;
+}
+
+.dotted-nav__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dotted-nav__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  border-radius: 50%;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.dotted-nav__dot:hover {
+  transform: scale(1.15);
+}
+
+.dotted-nav__dot-inner {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+  opacity: 0.7;
+  transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+}
+
+.dotted-nav__dot--active .dotted-nav__dot-inner {
+  background: var(--color-accent);
+  opacity: 1;
+  transform: scale(1.3);
+}
+
+.dotted-nav__dot {
+  position: relative;
+}
+
+.dotted-nav__tooltip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 8px 12px;
+  background: var(--color-surface);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  white-space: nowrap;
+  max-width: 280px;
+  white-space: normal;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+  pointer-events: none;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dotted-nav__dot:hover .dotted-nav__tooltip,
+.dotted-nav__dot:focus-visible .dotted-nav__tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.dotted-nav__tooltip-date {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.dotted-nav__tooltip-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Index */
+.index {
+  padding: 48px 24px 32px;
+  max-width: var(--max-content);
+  margin: 0 auto;
+}
+
+.index__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  margin: 0 0 8px;
+  color: var(--color-text);
+}
+
+.index__subtitle {
+  color: var(--color-text-muted);
+  margin: 0 0 32px;
+  font-size: 1.05rem;
+}
+
+.index__nav {
+  margin-top: 24px;
+}
+
+.index__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.index__item {
+  margin: 0;
+}
+
+.index__link {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  background: var(--color-surface);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.index__link:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--color-accent);
+  text-decoration: none;
+}
+
+.index__date {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-bottom: 2px;
+}
+
+.index__label {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Timeline */
+.timeline {
+  width: 100%;
+}
+
+.timeline-section {
+  position: relative;
+  min-height: var(--section-height, 180vh);
+}
+
+.timeline-section__sticky-bg {
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.timeline-section__content {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: -100vh;
+  min-height: 100vh;
+  max-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 24px 120px;
+  overflow-y: auto;
+}
+
+.timeline-entry {
+  max-width: var(--max-content);
+  width: 100%;
+  margin: 0 auto;
+  background: rgba(26, 26, 30, 0.88);
+  backdrop-filter: blur(8px);
+  padding: 32px 28px 40px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.timeline-entry__date {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.04em;
+  color: var(--color-accent);
+  margin-bottom: 8px;
+}
+
+.timeline-entry__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  margin: 0 0 20px;
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.timeline-entry__media {
+  margin-bottom: 20px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+.timeline-entry__embed {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: none;
+  display: block;
+}
+
+.timeline-entry__img {
+  width: 100%;
+  height: auto;
+  display: block;
+  vertical-align: middle;
+}
+
+.timeline-entry__description {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--color-text);
+  opacity: 0.95;
+}
+
+/* Background options (used with .timeline-section__sticky-bg when no image)
+   Override sticky-bg's cover/center/no-repeat so patterns tile edge-to-edge. */
+.bg-jersey-mesh {
+  background-color: #1a1a1a;
+  background-image: radial-gradient(#2a2a2a 20%, transparent 20%);
+  background-position: 0 0;
+  background-size: 8px 8px;
+  background-repeat: repeat;
+  box-shadow: inset 0 0 100px rgba(0, 0, 0, 0.5);
+}
+
+/* Interlocking hardwood: seamless tile (no strokes at x=0/120), inner seams + bottom separator only.
+   One tiled image is very performant; avoid 20+ gradient layers or huge SVGs for perf. */
+.bg-hardwood-floor {
+  background-color: #9a6b45;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23b37b50'/%3E%3Cstop offset='100%25' style='stop-color:%23a06a42'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23a66b44'/%3E%3Cstop offset='100%25' style='stop-color:%23955d38'/%3E%3C/linearGradient%3E%3ClinearGradient id='g3' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23c4895a'/%3E%3Cstop offset='100%25' style='stop-color:%23ad7348'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg%3E%3Crect x='0' y='0' width='60' height='24' fill='url(%23g1)'/%3E%3Crect x='60' y='0' width='60' height='24' fill='url(%23g2)'/%3E%3Crect x='0' y='24' width='30' height='24' fill='url(%23g1)'/%3E%3Crect x='30' y='24' width='60' height='24' fill='url(%23g3)'/%3E%3Crect x='90' y='24' width='30' height='24' fill='url(%23g1)'/%3E%3C/g%3E%3Cg fill='none' stroke='%23000' stroke-width='0.4' stroke-opacity='0.2'%3E%3Cline x1='60' y1='0' x2='60' y2='24'/%3E%3Cline x1='30' y1='24' x2='30' y2='48'/%3E%3Cline x1='90' y1='24' x2='90' y2='48'/%3E%3Cline x1='0' y1='24' x2='120' y2='24'/%3E%3Cline x1='0' y1='48' x2='120' y2='48'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 120px 48px;
+  background-position: 0 0;
+  background-repeat: repeat;
+}
+
+/* Court lines: subtle out-of-bounds / baseline vibe */
+.bg-court-lines {
+  background-color: #0f1419;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0;
+  background-repeat: repeat;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.4);
+}
+
+/* Dark gradient: simple, lets content pop */
+.bg-dark-gradient {
+  background-color: #0d0d0f;
+  background-image: radial-gradient(ellipse 80% 60% at 50% 40%, #1a1a1e 0%, transparent 60%);
+  background-position: 0 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Spotlight: soft vignette */
+.bg-spotlight {
+  background-color: #0d0d0f;
+  background-image: radial-gradient(ellipse 70% 50% at 50% 50%, #1e1e24 0%, #0d0d0f 70%);
+  background-position: 0 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Apply this to a full-screen fixed div that sits on top of everything */
+.grain-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.04; /* Keep this VERY low so it's felt, not seen */
+  pointer-events: none; /* Allows user to click buttons underneath */
+  background-image: url('https://grainy-gradients.vercel.app/noise.svg');
+}
+
+.scanlines {
+  background: linear-gradient(
+    to bottom,
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.1) 50%
+  );
+  background-size: 100% 4px; /* Adjust 4px for thicker/thinner lines */
+  z-index: 10;
+}
+
+/* Responsive: dotted nav becomes horizontal strip */
+@media (max-width: 768px) {
+  .app__main {
+    margin-left: 0;
+    margin-bottom: 0;
+    padding-bottom: 72px; /* space for fixed bottom dotted nav */
+  }
+
+  .dotted-nav {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    padding: 12px 16px;
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .dotted-nav__line {
+    left: 0;
+    right: 0;
+    top: 50%;
+    width: auto;
+    height: 2px;
+    transform: translateY(-50%);
+  }
+
+  .dotted-nav__list {
+    flex-direction: row;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .dotted-nav__tooltip {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 0);
+  }
+
+  .index {
+    padding: 32px 16px 24px;
+  }
+
+  .timeline-section__content {
+    padding: 60px 16px 100px;
+  }
+
+  .timeline-entry {
+    padding: 24px 20px 32px;
+  }
+}
